@@ -28,55 +28,47 @@ config:
       enable_dev_mode: false
       enable_reuseport: true
       enable_ipv6: true
-
     deployment:
       role: data_plane
       role_data_plane:
         config_provider: yaml
-
-    # External plugin configuration for Python runner
     ext-plugin:
       path_for_test: "/tmp/runner.sock"
+    #END
+
   routesConfig: |
     routes:
       - id: 1
-        uri: "/hello"
-        methods: ["GET"]
-        upstream:
-          type: roundrobin
-          scheme: https
-          nodes:
-            "httpbin.org:443": 1
-        plugins:
-          proxy-rewrite:
-            uri: "/get"
-
-      - id: 2
+        methods:
+          - GET
         uri: "/health"
-        methods: ["GET"]
-        upstream:
-          type: roundrobin
-          scheme: https
-          nodes:
-            "httpbin.org:443": 1
+        name: "health-check"
         plugins:
           proxy-rewrite:
             uri: "/status/200"
-
-      - id: 3
-        uri: "/get"
-        methods: ["GET"]
         upstream:
           type: roundrobin
           scheme: https
           nodes:
             "httpbin.org:443": 1
 
-resources: {}
 
-## Update this according to the desired node
+
+      - id: 2
+        uri: "/anything/*"
+        methods:
+          - GET
+          - POST
+        upstream:
+          type: roundrobin
+          scheme: https
+          nodes:
+            "httpbin.org:443": 1
+    #END
+
+resources: {}
+podLabels: {}
+
 nodeSelector:
   role: node-label
-
-
 namespace: hus
