@@ -1,0 +1,82 @@
+replicaCount: 1
+
+image:
+  repository: apache/apisix
+  tag: "3.9.1-debian"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: ""
+nameOverride: ""
+fullnameOverride: "ds-gateway"
+
+service:
+  type: ClusterIP
+  port: 9080
+
+ingress:
+  enabled: false
+  host: nextgen.hiro-develop.nl
+
+config:
+  apisixConfig: |
+    apisix:
+      node_listen: 9080
+      enable_heartbeat: false
+      enable_admin: false
+      enable_admin_cors: false
+      enable_debug: false
+      enable_dev_mode: false
+      enable_reuseport: true
+      enable_ipv6: true
+
+    deployment:
+      role: data_plane
+      role_data_plane:
+        config_provider: yaml
+
+    # External plugin configuration for Python runner
+    ext-plugin:
+      path_for_test: "/tmp/runner.sock"
+  routesConfig: |
+    routes:
+      - id: 1
+        uri: "/hello"
+        methods: ["GET"]
+        upstream:
+          type: roundrobin
+          scheme: https
+          nodes:
+            "httpbin.org:443": 1
+        plugins:
+          proxy-rewrite:
+            uri: "/get"
+
+      - id: 2
+        uri: "/health"
+        methods: ["GET"]
+        upstream:
+          type: roundrobin
+          scheme: https
+          nodes:
+            "httpbin.org:443": 1
+        plugins:
+          proxy-rewrite:
+            uri: "/status/200"
+
+      - id: 3
+        uri: "/get"
+        methods: ["GET"]
+        upstream:
+          type: roundrobin
+          scheme: https
+          nodes:
+            "httpbin.org:443": 1
+
+resources: {}
+
+## Update this according to the desired node
+nodeSelector:
+  role: node-label
+
+
+namespace: hus
