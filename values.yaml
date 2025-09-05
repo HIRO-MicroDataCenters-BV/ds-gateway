@@ -66,9 +66,17 @@ config:
             "httpbin.org:443": 1
     #END
 
-resources: {}
+resources:
+  requests:
+    memory: "512Mi"
+    cpu: "500m"
+  limits:
+    memory: "1Gi"
+    cpu: "1"
+    
 podLabels: {}
 
 nodeSelector:
   role: node-label
+
 namespace: hus

@@ -24,6 +24,8 @@ spec:
           ports:
             - name: http
               containerPort: 9080
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
             - name: ds-gateway-config
               mountPath: /usr/local/apisix/conf/config.yaml
