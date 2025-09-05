@@ -12,7 +12,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: ds-catalog.{{ .Values.namespace }}.{{ .Values.ingress.host }}
+    - host: ds-gateway.{{ .Values.namespace }}.{{ .Values.ingress.host }}
       http:
         paths:
           - path: /
@@ -24,6 +24,6 @@ spec:
                   number: {{ .Values.service.port }}
   tls:
     - hosts:
-        - ds-catalog.{{ .Values.namespace }}.{{ .Values.ingress.host }}
+        - ds-gateway.{{ .Values.namespace }}.{{ .Values.ingress.host }}
       secretName: {{ include "app.fullname" . }}-tls-secret
 {{- end }}
