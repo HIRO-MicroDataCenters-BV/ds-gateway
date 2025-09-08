@@ -79,7 +79,9 @@ config:
 
 
       - id: ds-catalog-route
-        uri: "/catalog/*"
+        uris:
+          - "/catalog"
+          - "/catalog/*"
         methods:
           - GET
           - POST
@@ -98,7 +100,7 @@ config:
             read: 30
           checks:
             active:
-              http_path: "/health-check"  # Health check endpoint
+              http_path: "/health-check/"  # Health check endpoint with trailing slash
               healthy:
                 interval: 5
                 successes: 1
@@ -106,8 +108,6 @@ config:
                 interval: 5
                 http_failures: 2
         plugins:
-          proxy-rewrite:
-            regex_uri: ["^/catalog/(.*)", "/$1"]  # This forwards everything after /catalog/
           limit-req:
             rate: 500
             burst: 200
@@ -116,7 +116,9 @@ config:
             timeout: 30000
 
       - id: ds-search-route
-        uri: "/search/*"
+        uris:
+          - "/search"
+          - "/search/*"
         methods:
           - GET
           - POST
@@ -135,7 +137,7 @@ config:
             read: 30
           checks:
             active:
-              http_path: "/health-check"  # Health check endpoint
+              http_path: "/health-check"  # Health check endpoint (no trailing slash for search)
               healthy:
                 interval: 5
                 successes: 1
@@ -143,8 +145,6 @@ config:
                 interval: 5
                 http_failures: 2
         plugins:
-          proxy-rewrite:
-            regex_uri: ["^/search/(.*)", "/$1"]  # This forwards everything after /search/
           limit-req:
             rate: 500
             burst: 200
