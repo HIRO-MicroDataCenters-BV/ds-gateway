@@ -1,0 +1,14 @@
+apiVersion: v1
+entries:
+  ds-gateway:
+  - apiVersion: v2
+    appVersion: 3.9.0
+    created: "2025-09-08T14:01:12.231897969+02:00"
+    description: A Helm chart to deploy Apache APISIX in standalone mode
+    digest: fd43ca39086d7280f44b306982b565cdb15a56d2de155f8dc28fe31aeb6de950
+    name: ds-gateway
+    type: application
+    urls:
+    - https://github.com/HIRO-MicroDataCenters-BV/ds-gateway/ds-gateway-0.1.0.tgz
+    version: 0.1.0
+generated: "2025-09-08T14:01:12.230977221+02:00"
