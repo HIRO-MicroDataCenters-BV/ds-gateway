@@ -4,7 +4,7 @@ set -o errexit
 set -o nounset
 
 ROOT="${GITHUB_WORKSPACE}"
-CHART_NAME="server"
+CHART_NAME="ds-gateway"
 
 VERSION_APP_PATH="./VERSION_APP"
 VERSION_CHART_PATH="./VERSION_CHART"
