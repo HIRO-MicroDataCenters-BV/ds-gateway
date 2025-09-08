@@ -13,6 +13,10 @@ on:
       - '**'
   workflow_dispatch:
 
+env:
+  REGISTRY: ghcr.io
+  DOCKER_IMAGE_NAME: hiro-microdatacenters-bv/ds-gateway
+
 jobs:
   build_and_publish:
     runs-on: ubuntu-latest
@@ -43,11 +47,11 @@ jobs:
           cd "${{ github.workspace }}"
 
           # Get app (image) version from values.yaml
-          APP_VERSION=$(yq '.image.tag' server/charts/oca-repository/values.yaml | tr -d '"')
+          APP_VERSION=$(yq '.image.tag' server/charts/server/values.yaml | tr -d '"')
 
           # Run your existing version.sh to generate chart version
           chmod +x ./tools/version.sh
-          ./tools/version.sh ghcr.io/hiro-microdatacenters-bv/ds-oca-integration
+          ./tools/version.sh "${{ env.REGISTRY }}/${{ env.DOCKER_IMAGE_NAME }}"
 
           CHART_VERSION=$(cat ./VERSION_CHART)
 
@@ -58,13 +62,13 @@ jobs:
       - name: Package Helm chart
         run: |
           cd server/charts
-          helm dependency update oca-repository || true
-          helm lint oca-repository
-          helm package oca-repository \
+          helm dependency update server || true
+          helm lint server
+          helm package server \
             --version ${{ steps.versions.outputs.chart_version }} \
             --app-version ${{ steps.versions.outputs.app_version }}
           mkdir -p ../../helm-charts
-          mv oca-repository-${{ steps.versions.outputs.chart_version }}.tgz ../../helm-charts/
+          mv server-${{ steps.versions.outputs.chart_version }}.tgz ../../helm-charts/
 
       # Create GitHub Release tagged by CHART_VERSION
       - name: Create a GitHub Release

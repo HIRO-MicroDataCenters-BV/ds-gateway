@@ -4,7 +4,7 @@ set -o errexit
 set -o nounset
 
 ROOT="${GITHUB_WORKSPACE}"
-CHART_NAME="oca-repository"
+CHART_NAME="server"
 
 VERSION_APP_PATH="./VERSION_APP"
 VERSION_CHART_PATH="./VERSION_CHART"
