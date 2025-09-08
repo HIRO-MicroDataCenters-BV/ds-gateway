@@ -62,13 +62,13 @@ jobs:
       - name: Package Helm chart
         run: |
           cd server/charts
-          helm dependency update server || true
-          helm lint server
-          helm package server \
+          helm dependency update ds-gateway || true
+          helm lint ds-gateway
+          helm package ds-gateway \
             --version ${{ steps.versions.outputs.chart_version }} \
             --app-version ${{ steps.versions.outputs.app_version }}
           mkdir -p ../../helm-charts
-          mv server-${{ steps.versions.outputs.chart_version }}.tgz ../../helm-charts/
+          mv ds-gateway-${{ steps.versions.outputs.chart_version }}.tgz ../../helm-charts/
 
       # Create GitHub Release tagged by CHART_VERSION
       - name: Create a GitHub Release
