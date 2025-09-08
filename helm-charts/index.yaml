@@ -12,6 +12,16 @@ entries:
     - https://github.com/HIRO-MicroDataCenters-BV/ds-gateway/ds-gateway-0.1.0.tgz
     version: 0.1.0
   - apiVersion: v2
+    appVersion: 0.1.0-dev.7.support-gateway.fea16365
+    created: "2025-09-08T14:54:26.256138793Z"
+    description: A Helm chart to deploy Apache APISIX in standalone mode
+    digest: ac00c57be5b8e5a1191e3bdc1ecaffa703bfbba564e22e56e557227eeb858317
+    name: ds-gateway
+    type: application
+    urls:
+    - https://HIRO-MicroDataCenters-BV.github.io/ds-gateway/helm-charts/ds-gateway-0.1.0-dev.7.support-gateway.fea16365.tgz
+    version: 0.1.0-dev.7.support-gateway.fea16365
+  - apiVersion: v2
     appVersion: 0.1.0-dev.6.support-gateway.688fa9c9
     created: "2025-09-08T13:31:41.800255525Z"
     description: A Helm chart to deploy Apache APISIX in standalone mode
@@ -21,4 +31,4 @@ entries:
     urls:
     - https://HIRO-MicroDataCenters-BV.github.io/ds-gateway/helm-charts/ds-gateway-0.1.0-dev.6.support-gateway.688fa9c9.tgz
     version: 0.1.0-dev.6.support-gateway.688fa9c9
-generated: "2025-09-08T13:31:41.799713983Z"
+generated: "2025-09-08T14:54:26.25322968Z"
