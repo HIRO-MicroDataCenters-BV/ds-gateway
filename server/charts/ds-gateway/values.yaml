@@ -108,6 +108,8 @@ config:
                 interval: 5
                 http_failures: 2
         plugins:
+          proxy-rewrite:
+            regex_uri: ["^/catalog(/.*)?$", "$1"]  # Strip /catalog prefix  
           limit-req:
             rate: 500
             burst: 200
@@ -145,6 +147,8 @@ config:
                 interval: 5
                 http_failures: 2
         plugins:
+          proxy-rewrite:
+            regex_uri: ["^/search(/.*)?$", "$1"]  # Strip /search prefix
           limit-req:
             rate: 500
             burst: 200
