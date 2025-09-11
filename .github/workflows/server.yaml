@@ -1,0 +1,85 @@
+name: Build and publish OCA Repository Helm Chart
+
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - '**'
+    paths-ignore:
+      - 'releases/**'
+  pull_request:
+    branches:
+      - '**'
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  DOCKER_IMAGE_NAME: hiro-microdatacenters-bv/ds-gateway
+
+jobs:
+  build_and_publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+
+    steps:
+      # Checkout repo with full history
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Install Helm CLI
+      - name: Install Helm
+        uses: azure/setup-helm@v3
+
+      - name: Install yq
+        run: |
+          sudo wget https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -O /usr/bin/yq
+          sudo chmod +x /usr/bin/yq
+
+      # Generate versions
+      - name: Make versions
+        id: versions
+        run: |
+          cd "${{ github.workspace }}"
+
+          # Get app (image) version from values.yaml
+          APP_VERSION=$(yq '.image.tag' server/charts/ds-gateway/values.yaml | tr -d '"')
+
+          # Run your existing version.sh to generate chart version
+          chmod +x ./tools/version.sh
+          ./tools/version.sh "${{ env.REGISTRY }}/${{ env.DOCKER_IMAGE_NAME }}"
+
+          CHART_VERSION=$(cat ./VERSION_CHART)
+
+          echo "app_version=${APP_VERSION}" >> $GITHUB_OUTPUT
+          echo "chart_version=${CHART_VERSION}" >> $GITHUB_OUTPUT
+
+      # Package Helm chart with chart + app version
+      - name: Package Helm chart
+        run: |
+          cd server/charts
+          helm dependency update ds-gateway || true
+          helm lint ds-gateway
+          helm package ds-gateway \
+            --version ${{ steps.versions.outputs.chart_version }} \
+            --app-version ${{ steps.versions.outputs.app_version }}
+          mkdir -p ../../helm-charts
+          mv ds-gateway-${{ steps.versions.outputs.chart_version }}.tgz ../../helm-charts/
+
+      # Create GitHub Release tagged by CHART_VERSION
+      - name: Create a GitHub Release
+        run: gh release create "${{ steps.versions.outputs.chart_version }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Publish Helm charts to gh-pages
+      - name: Publish Helm charts
+        uses: stefanprodan/helm-gh-pages@master
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          charts_dir: "./server/charts"
+          target_dir:  "./helm-charts/"
