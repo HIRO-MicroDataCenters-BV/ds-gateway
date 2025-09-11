@@ -35,6 +35,10 @@ spec:
               mountPath: /usr/local/apisix/conf/apisix.yaml
               subPath: apisix.yaml
               readOnly: true
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       volumes:
         - name: ds-gateway-config
           configMap:
